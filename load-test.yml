@@ -1,0 +1,35 @@
+
+config:
+  # Адрес тестируемого API
+  target: "https://petstore.swagger.io"
+
+  # Параметры нагрузочных сценариев
+  environments:
+
+    warmup:
+      phases:
+        - duration: 10
+          arrivalRate: 5
+          name: "Warm-up - 5 RPS"
+
+    stress:
+      phases:
+        - duration: 20
+          arrivalRate: 50
+          name: "Stress - 50 RPS"
+
+  # Сбор базовых метрик
+  plugins:
+    expect: {}
+
+  ensure:
+    thresholds:
+      - http.response_time.p95: 500
+
+scenarios:
+  - name: "Store inventory request"
+    flow:
+      - get:
+          url: "/v2/store/inventory"
+          expect:
+            - statusCode: 200
